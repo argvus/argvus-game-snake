@@ -49,7 +49,9 @@ make build
 ```
 
 The local package builder expects the sibling `argvus` checkout under the same
-`de/` directory; its crates are path dependencies.
+`de/` directory because its crates are path dependencies. Cargo builds and tests
+from these checkouts and reuses compilation artifacts in `build/cargo-target/`
+across runs of `make build`.
 
 ## Workspace
 

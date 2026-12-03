@@ -20,30 +20,30 @@ _cargo_target_dir() {
   printf '%s\n' "${CARGO_TARGET_DIR:-"${srcdir}/target"}"
 }
 
+_cargo() (
+  cd "${ARGVUS_LOCAL_CARGO_ROOT:-$(_source_dir)}" || exit 1
+  CARGO_TARGET_DIR="$(_cargo_target_dir)" || exit 1
+  export CARGO_TARGET_DIR
+  if [[ -z "${ARGVUS_LOCAL_CARGO_ROOT:-}" ]]; then
+    export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=${srcdir}=."
+  fi
+  cargo "$@"
+)
+
 build() {
-  [[ -d "$srcdir/argvus" ]] || {
+  [[ -n "${ARGVUS_LOCAL_CARGO_ROOT:-}" || -d "$srcdir/argvus" ]] || {
     printf '%s\n' 'the argvus workspace sources are required' >&2
     return 1
   }
-  cd "$(_source_dir)"
-  local cargo_target_dir
-  cargo_target_dir="$(_cargo_target_dir)"
-  export CARGO_TARGET_DIR="$cargo_target_dir"
-  export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=${srcdir}=."
-  cargo build --workspace --release --locked
+  _cargo build --workspace --release --locked
 }
 
 check() {
-  cd "$(_source_dir)"
-  local cargo_target_dir
-  cargo_target_dir="$(_cargo_target_dir)"
-  export CARGO_TARGET_DIR="$cargo_target_dir"
-  export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=${srcdir}=."
-  cargo test --workspace --release --locked
+  _cargo test --workspace --release --locked
 }
 
 package() {
-  cd "$(_source_dir)"
+  cd "$(_source_dir)" || return 1
   local cargo_target_dir
   cargo_target_dir="$(_cargo_target_dir)"
 

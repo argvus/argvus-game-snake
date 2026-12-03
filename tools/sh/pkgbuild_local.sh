@@ -94,6 +94,9 @@ export BUILDDIR="$ARTIFACTS_DIR"
 export SRCDEST="$ARTIFACTS_DIR"
 export PKGDEST="$DIST_DIR"
 
+# Keep Cargo's source paths stable for both Snake and its sibling dependencies.
+export ARGVUS_LOCAL_CARGO_ROOT="$ROOT_DIR"
+
 {
   printf 'export CARGO_TARGET_DIR=%q\n' "$CARGO_TARGET_CACHE"
   cat "$PKGBUILD"
