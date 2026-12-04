@@ -36,3 +36,7 @@ ends the round.
 
  by default. Package installation
 .ﻝﺰﻨﻤﻟﺍ ﻞﻴﻟﺩ ﻲﻓ ﺕﺎﻔﻠﻣ ﺊﺸﻨﻳ ﻻ﻿
+
+تتحدث التطبيقات المفتوحة عند تبديل التباين العالي. يؤدي إيقافه إلى استعادة المظهر المهيأ.
+
+`argvus accessibility contrast on|off`

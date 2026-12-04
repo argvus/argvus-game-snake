@@ -77,8 +77,9 @@ impl App {
   }
 
   fn run(&mut self, terminal: &mut TerminalGuard) -> Result<(), Box<dyn Error>> {
-    let theme = Theme::load();
+    let mut theme = argvus_theme::LiveTheme::default();
     while !self.should_quit {
+      theme.refresh();
       terminal
         .terminal_mut()
         .draw(|frame| self.render(frame, &theme))?;

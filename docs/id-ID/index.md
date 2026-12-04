@@ -32,3 +32,7 @@ Peringkat sepuluh besar lokal disimpan dalam
 `$XDG_CONFIG_HOME/argvus/games/snake/ranking.json`, atau
 `~/.config/argvus/games/snake/ranking.json` secara default. Instalasi paket
 tidak membuat file di direktori home.
+
+Aplikasi yang terbuka diperbarui saat kontras tinggi diubah. Menonaktifkannya memulihkan tampilan yang telah dikonfigurasi.
+
+`argvus accessibility contrast on|off`

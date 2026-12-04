@@ -32,3 +32,7 @@ Esc باہر نکلتا ہے۔
 `$XDG_CONFIG_HOME/argvus/games/snake/ranking.json`، ﺎﯾ
 `~/.config/argvus/games/snake/ranking.json` ﺐﯿﺼﻨﺗ ﯽﮐ ﺞﯿﮑﯿﭘ ۔ﺩﻮﺧ ِﺕﺍﺬﺑ
                                           ۔ﺎﺗﺎﻨﺑ ﮟﯿﮩﻧ ﮟﯿﻠﺋﺎﻓ ﮟﯿﻣ ﯼﺮﭩﮑﯾﺮﺋﺍﮈ ﻡﻮﮨ
+
+زیادہ کنٹراسٹ کی ترتیب بدلنے پر کھلی ایپس کی ظاہری صورت اپ ڈیٹ ہوتی ہے۔ اسے بند کرنے پر ترتیب دیا گیا انداز واپس آ جاتا ہے۔
+
+`argvus accessibility contrast on|off`

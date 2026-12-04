@@ -32,3 +32,7 @@ O ranking local com as dez melhores pontuações fica em
 `$XDG_CONFIG_HOME/argvus/games/snake/ranking.json`, ou em
 `~/.config/argvus/games/snake/ranking.json` por padrão. A instalação do pacote
 não cria arquivos na pasta pessoal.
+
+Os aplicativos abertos são atualizados ao alternar o Alto contraste. Desativá-lo restaura a aparência configurada.
+
+`argvus accessibility contrast on|off`

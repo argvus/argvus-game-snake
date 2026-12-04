@@ -21,3 +21,7 @@ argvus game-snake
 ヘビは食べ物を食べると成長します。壁や自分の体に触れるとラウンドが終了します。`p` またはスペースで一時停止、`r` でゲームオーバー後に再開、`q` または Esc で終了します。
 
 ローカルのトップ10ランキングは `$XDG_CONFIG_HOME/argvus/games/snake/ranking.json` またはデフォルトでは `~/.config/argvus/games/snake/ranking.json` に保存されます。パッケージのインストールはホームディレクトリにファイルを作成しません。
+
+ハイコントラストを切り替えると、開いているアプリの表示が更新されます。無効にすると設定済みの外観に戻ります。
+
+`argvus accessibility contrast on|off`

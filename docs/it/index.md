@@ -21,3 +21,7 @@ Il launcher apre il gioco tramite il profilo standard ARGVUS Kitty in una finest
 Il serpente cresce quando mangia il cibo. Toccare il muro o il corpo del serpente termina il round. `p` o Spazio mette in pausa, `r` riavvia dopo Game Over, e `q` o Esc esce.
 
 La classifica locale dei primi dieci è memorizzata in `$XDG_CONFIG_HOME/argvus/games/snake/ranking.json`, o in `~/.config/argvus/games/snake/ranking.json` per impostazione predefinita. L'installazione del pacchetto non crea file nella directory home.
+
+Le applicazioni aperte si aggiornano quando si cambia il contrasto elevato. Disattivandolo si ripristina l’aspetto configurato.
+
+`argvus accessibility contrast on|off`

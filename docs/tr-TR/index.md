@@ -32,3 +32,7 @@ Yerel ilk-on sıralaması şurada saklanır
 `$XDG_CONFIG_HOME/argvus/games/snake/ranking.json`, veya
 `~/.config/argvus/games/snake/ranking.json` varsayılan olarak. Paket kurulumu
 ev dizininde dosya oluşturmaz.
+
+Yüksek kontrast değiştirildiğinde açık uygulamalar güncellenir. Kapatıldığında yapılandırılmış görünüm geri yüklenir.
+
+`argvus accessibility contrast on|off`

@@ -21,3 +21,7 @@ Der Launcher öffnet das Spiel über das Standard-ARGVUS Kitty-Profil in einem z
 Die Schlange wächst, wenn sie Nahrung isst. Berührt sie die Wand oder ihren eigenen Körper, endet die Runde. `p` oder Leertaste pausiert, `r` startet nach Game Over neu, und `q` oder Esc beendet das Spiel.
 
 Die lokale Top-10-Rangliste wird in `$XDG_CONFIG_HOME/argvus/games/snake/ranking.json` oder standardmäßig in `~/.config/argvus/games/snake/ranking.json` gespeichert. Die Paketinstallation erstellt keine Dateien im Home-Verzeichnis.
+
+Geöffnete Anwendungen werden beim Umschalten des hohen Kontrasts aktualisiert. Beim Ausschalten wird das konfigurierte Erscheinungsbild wiederhergestellt.
+
+`argvus accessibility contrast on|off`

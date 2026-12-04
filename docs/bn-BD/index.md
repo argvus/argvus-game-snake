@@ -37,3 +37,7 @@ Esc প্রস্থান করে।
 `$XDG_CONFIG_HOME/argvus/games/snake/ranking.json`, অথবা
 ডিফল্টভাবে `~/.config/argvus/games/snake/ranking.json`। প্যাকেজ ইনস্টলেশন
 হোম ডিরেক্টরিতে ফাইল তৈরি করে না।
+
+উচ্চ কনট্রাস্টের সেটিং বদলালে খোলা অ্যাপগুলি হালনাগাদ হয়। এটি বন্ধ করলে নির্ধারিত চেহারা ফিরে আসে।
+
+`argvus accessibility contrast on|off`

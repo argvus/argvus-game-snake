@@ -32,3 +32,7 @@ Bảng xếp hạng mười người chơi hàng đầu cục bộ được lưu
 `$XDG_CONFIG_HOME/argvus/games/snake/ranking.json`, hoặc
 `~/.config/argvus/games/snake/ranking.json` theo mặc định. Cài đặt gói
 không tạo tệp trong thư mục chính.
+
+Các ứng dụng đang mở cập nhật khi chế độ tương phản cao thay đổi. Tắt chế độ này sẽ khôi phục giao diện đã cấu hình.
+
+`argvus accessibility contrast on|off`

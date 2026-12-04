@@ -21,3 +21,7 @@ argvus game-snake
 蛇吃到食物时会变长。碰到墙壁或蛇自己的身体会结束本轮游戏。`p` 或空格键暂停，`r` 在游戏结束后重新开始，`q` 或 Esc 退出。
 
 本地前十名排名存储在 `$XDG_CONFIG_HOME/argvus/games/snake/ranking.json`，或者默认存储在 `~/.config/argvus/games/snake/ranking.json`。安装软件包不会在主目录中创建文件。
+
+切换高对比度时，已打开的应用会更新。关闭后恢复已配置的外观。
+
+`argvus accessibility contrast on|off`

@@ -32,3 +32,7 @@ The local top-ten ranking is stored in
 `$XDG_CONFIG_HOME/argvus/games/snake/ranking.json`, or
 `~/.config/argvus/games/snake/ranking.json` by default. Package installation
 does not create files in the home directory.
+
+Open applications update when you toggle High Contrast. Turning it off restores the configured appearance.
+
+`argvus accessibility contrast on|off`

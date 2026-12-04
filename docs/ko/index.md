@@ -21,3 +21,7 @@ argvus game-snake
 뱀은 음식을 먹으면 성장합니다. 벽이나 뱀 자신의 몸에 닿으면 라운드가 종료됩니다. `p` 또는 스페이스바는 일시정지, `r`는 게임 오버 후 재시작, `q` 또는 Esc는 종료합니다.
 
 지역 상위 10위 순위는 `$XDG_CONFIG_HOME/argvus/games/snake/ranking.json` 또는 기본적으로 `~/.config/argvus/games/snake/ranking.json`에 저장됩니다. 패키지 설치는 홈 디렉터리에 파일을 생성하지 않습니다.
+
+고대비를 전환하면 열려 있는 앱의 표시가 갱신됩니다. 끄면 설정된 모양으로 돌아갑니다.
+
+`argvus accessibility contrast on|off`
