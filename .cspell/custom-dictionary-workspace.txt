@@ -44,3 +44,10 @@ srcinfo
 mapfile
 orbitbits
 ORBITBITS
+crossterm
+ratatui
+serde
+thiserror
+msrv
+Ratatui
+clippy
