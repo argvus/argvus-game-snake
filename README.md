@@ -51,7 +51,7 @@ make build
 The local package builder expects the sibling `argvus` checkout under the same
 `de/` directory because its crates are path dependencies. Cargo builds and tests
 from these checkouts and reuses compilation artifacts in `build/cargo-target/`
-across runs of `make build`.
+across runs of `make build`. When nothing changed since the last build, `make build` keeps the package in `build/dist/` without running the checks or makepkg; `make build FORCE=1` builds again.
 
 ## Workspace
 

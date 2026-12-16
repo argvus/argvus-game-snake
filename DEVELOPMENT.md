@@ -42,7 +42,9 @@ make check
 make package
 ```
 
-What happens:
+`make package` (also `make build`) first asks `tools/sh/pkgbuild_local.sh --up-to-date` whether the package is current. It compares a fingerprint of the Snake sources, the `../argvus` checkout (its `docs/`, `tools/`, `build/`, `target/` and `.git`, among others, are left out), the build script, the makepkg configuration, the Rust toolchain and the `CARGO_*`/`RUST*` environment with the last build recorded in `build/artifacts/<pkgname>-<pkgver>.inputs`. When nothing changed and the package is still in `build/dist/`, neither `make check` nor makepkg runs. Otherwise `make check` runs first. `make build FORCE=1`, `MAKEPKG_FLAGS` or extra makepkg arguments always run the checks and build again.
+
+What happens when the package is built:
 
 1. The script creates `build/artifacts/<pkgname>-<pkgver>.tar.gz` from the
    working tree, excluding VCS data and generated build outputs.
