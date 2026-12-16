@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Builds the local Arch package from the working tree.
+#
+# A package built from the same inputs is not built again: like a repeated
+# `cargo build`, a second `make build` without changes ends at once and keeps
+# the package in build/dist. With --up-to-date the script only answers whether
+# that package is current (exit 0) or must be built (exit 1), so the Makefile
+# can skip `make check` as well. ARGVUS_FORCE_BUILD=1 (make build FORCE=1),
+# MAKEPKG_FLAGS or extra makepkg arguments always build.
+
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
 
@@ -12,7 +21,116 @@ CARGO_TARGET_CACHE="$BUILD_DIR/cargo-target"
 PKGBUILD_DIR="$ROOT_DIR/packaging/arch/local"
 PKGBUILD="$PKGBUILD_DIR/PKGBUILD"
 
+ARGVUS_ROOT="$ROOT_DIR/../argvus"
+
+# Paths of the checkout that are not package sources: they stay out of the
+# source archive and of the input fingerprint.
+EXCLUDED_PATHS=(
+  './.git'
+  './argvus-src'
+  './.release'
+  './packages-repo'
+  './build'
+  './dist'
+  './target'
+  './tools'
+  './packaging/arch/local/src'
+  './packaging/arch/local/pkg'
+  './packaging/arch/local/PKGBUILD.local'
+  './packaging/arch/local/*.pkg.tar*'
+  './packaging/arch/local/*.tar.gz'
+  './packaging/arch/remote/src'
+  './packaging/arch/remote/pkg'
+)
+
+# Paths of the argvus checkout that its crates never compile in.
+ARGVUS_EXCLUDED_PATHS=(
+  './.git'
+  './.release'
+  './packages-repo'
+  './build'
+  './dist'
+  './target'
+  './tmp'
+  './tools'
+  './docs'
+)
+
+only_check=0
+if [[ "${1:-}" == --up-to-date ]]; then
+  only_check=1
+  shift
+fi
+
 read -r pkgname pkgver <<<"$(bash -c 'source "$1"; printf "%s %s" "$pkgname" "$pkgver"' bash "$PKGBUILD")"
+
+# Prints the checksum of every file under $1, skipping the paths given next.
+tree_digest() {
+  local root="$1" path
+  shift
+  local -a prune=()
+  for path in "$@"; do
+    prune+=(-path "$path" -o)
+  done
+  unset 'prune[-1]'
+  (
+    cd -- "$root"
+    find . \( "${prune[@]}" \) -prune -o -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum
+  )
+}
+
+# Prints a fingerprint of everything the package is built from: the Snake
+# sources, the argvus crates it uses, this script, the makepkg configuration
+# (build flags), the Rust toolchain and the Cargo/Rust environment.
+input_fingerprint() {
+  {
+    printf '== project\n'
+    tree_digest "$ROOT_DIR" "${EXCLUDED_PATHS[@]}"
+    printf '== argvus\n'
+    tree_digest "$ARGVUS_ROOT" "${ARGVUS_EXCLUDED_PATHS[@]}"
+    printf '== build\n'
+    sha256sum "${BASH_SOURCE[0]}"
+    cat /etc/makepkg.conf /etc/makepkg.conf.d/*.conf \
+      "${XDG_CONFIG_HOME:-$HOME/.config}/pacman/makepkg.conf" "$HOME/.makepkg.conf" 2>/dev/null || true
+    (cd -- "$ROOT_DIR" && rustc -vV && cargo -V)
+    env | LC_ALL=C sort | grep -E '^(CARGO|RUST)[A-Z0-9_]*=' || true
+  } | sha256sum | cut -d ' ' -f 1
+}
+
+# Succeeds when the packages recorded in the stamp $2 exist and were built
+# from the inputs $1, and prints them. They are touched, so the workspace
+# `make build`, which removes packages a build did not renew, keeps them.
+packages_are_current() {
+  local fingerprint="$1" stamp="$2" recorded package
+  local -a listed=()
+  [[ -f "$stamp" ]] || return 1
+  { IFS= read -r recorded && mapfile -t listed; } < "$stamp" || return 1
+  [[ "$recorded" == "$fingerprint" ]] && (( ${#listed[@]} > 0 )) || return 1
+  for package in "${listed[@]}"; do
+    [[ -f "$DIST_DIR/$package" ]] || return 1
+  done
+  for package in "${listed[@]}"; do
+    touch -- "$DIST_DIR/$package"
+  done
+  printf '  %s\n' "${listed[@]}"
+}
+
+[[ -f "$ARGVUS_ROOT/Cargo.toml" ]] || {
+  printf '%s\n' "argvus checkout not found beside $ROOT_DIR" >&2
+  exit 1
+}
+
+mkdir -p "$ARTIFACTS_DIR" "$DIST_DIR" "$CARGO_TARGET_CACHE"
+stamp="$ARTIFACTS_DIR/${pkgname}-${pkgver}.inputs"
+fingerprint="$(input_fingerprint)"
+if [[ "${ARGVUS_FORCE_BUILD:-}" != 1 && -z "${MAKEPKG_FLAGS:-}" && $# -eq 0 ]] \
+  && current="$(packages_are_current "$fingerprint" "$stamp")"; then
+  printf '%s %s is up to date: nothing changed since the last build.\n' "$pkgname" "$pkgver"
+  printf 'Packages kept in %s:\n%s\n' "$DIST_DIR" "$current"
+  printf 'Run "make build FORCE=1" to build it again.\n'
+  exit 0
+fi
+(( only_check == 0 )) || exit 1
 
 build_dependencies="$(bash -c 'source "$1"; printf "%s\n" "${makedepends[@]}"' bash "$PKGBUILD")"
 if [[ -n "$build_dependencies" ]]; then
@@ -34,17 +152,10 @@ if [[ -n "$build_dependencies" ]]; then
   fi
 fi
 
-mkdir -p "$ARTIFACTS_DIR" "$DIST_DIR" "$CARGO_TARGET_CACHE"
+rm -f "$stamp"
 find "$DIST_DIR" -maxdepth 1 -type f -name "${pkgname}-*.pkg.tar.*" -delete
 
 archive="$ARTIFACTS_DIR/${pkgname}-${pkgver}.tar.gz"
-
-ARGVUS_ROOT="$ROOT_DIR/../argvus"
-
-[[ -f "$ARGVUS_ROOT/Cargo.toml" ]] || {
-  printf '%s\n' "argvus checkout not found beside $ROOT_DIR" >&2
-  exit 1
-}
 
 echo "Creating local source archive: $archive"
 staging_dir="$(mktemp -d)"
@@ -52,21 +163,7 @@ trap 'rm -rf -- "$staging_dir"' EXIT
 mkdir -p "$staging_dir/${pkgname}-${pkgver}" "$staging_dir/argvus"
 
 tar -cf - \
-  --exclude='./.git' \
-    --exclude='./argvus-src' \
-  --exclude='./.release' \
-  --exclude='./packages-repo' \
-  --exclude='./build' \
-  --exclude='./dist' \
-  --exclude='./target' \
-  --exclude='./tools' \
-  --exclude='./packaging/arch/local/src' \
-  --exclude='./packaging/arch/local/pkg' \
-  --exclude='./packaging/arch/local/PKGBUILD.local' \
-  --exclude='./packaging/arch/local/*.pkg.tar*' \
-  --exclude='./packaging/arch/local/*.tar.gz' \
-  --exclude='./packaging/arch/remote/src' \
-  --exclude='./packaging/arch/remote/pkg' \
+  "${EXCLUDED_PATHS[@]/#/--exclude=}" \
   -C "$ROOT_DIR" . \
   | tar -xf - -C "$staging_dir/${pkgname}-${pkgver}"
 
@@ -101,12 +198,19 @@ export ARGVUS_LOCAL_CARGO_ROOT="$ROOT_DIR"
   printf 'export CARGO_TARGET_DIR=%q\n' "$CARGO_TARGET_CACHE"
   cat "$PKGBUILD"
 } > "$PKGBUILD_DIR/PKGBUILD.local"
-trap 'rm -f "$PKGBUILD_DIR/PKGBUILD.local"' EXIT
+trap 'rm -rf -- "$staging_dir"; rm -f "$PKGBUILD_DIR/PKGBUILD.local"' EXIT
 
 sha256="$(sha256sum "$archive" | awk '{print $1}')"
 sed -i "s/^sha256sums=.*/sha256sums=(\"${sha256}\")/" "$PKGBUILD_DIR/PKGBUILD.local"
 
 makepkg -p PKGBUILD.local "${flags[@]}" "$@"
+
+# Record the packages, with the inputs they were built from.
+mapfile -t built < <(find "$DIST_DIR" -maxdepth 1 -type f -name "${pkgname}-*.pkg.tar.zst" -printf '%f\n' | LC_ALL=C sort)
+if (( ${#built[@]} > 0 )); then
+  printf '%s\n' "$fingerprint" "${built[@]}" > "$stamp.tmp"
+  mv -f -- "$stamp.tmp" "$stamp"
+fi
 
 printf 'Packages created in %s:\n' "$DIST_DIR"
 find "$DIST_DIR" -maxdepth 1 -type f -name "${pkgname}-*.pkg.tar.zst" -printf '  %f\n' | sort
