@@ -51,3 +51,5 @@ thiserror
 msrv
 Ratatui
 clippy
+checkdepends
+makedepends
