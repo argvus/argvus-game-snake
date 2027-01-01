@@ -1,6 +1,6 @@
 # Maintainer: William C. Canin
 pkgname=argvus-game-snake
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Retro terminal Snake game for the ARGVUS desktop"
 arch=('x86_64')
@@ -9,9 +9,12 @@ license=('GPL-3.0-only')
 depends=('argvus' 'argvus-app-profiles' 'argvus-appearance' 'gcc-libs' 'glibc')
 makedepends=('cargo')
 options=('!debug')
+# The shared crates of the ARGVUS workspace, at the commit this version was
+# tested with. Cargo.lock records their versions, so both change together.
+_argvus_commit=eca769f352c843ee85ad468a81056f5f043b6eaf
 source=(
   "${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz"
-  "argvus-main.tar.gz::https://github.com/argvus/argvus/archive/refs/heads/main.tar.gz"
+  "argvus-${_argvus_commit}.tar.gz::https://github.com/argvus/argvus/archive/${_argvus_commit}.tar.gz"
 )
 sha256sums=()
 
@@ -19,8 +22,12 @@ _source_dir() {
   printf '%s\n' "${srcdir}/${pkgname}-${pkgver}"
 }
 
+prepare() {
+  # The workspace reads shared crates from `../argvus/crates`.
+  ln -sfn "argvus-${_argvus_commit}" "${srcdir}/argvus"
+}
+
 build() {
-  mv "$srcdir/argvus-main" "$srcdir/argvus"
   cd "$(_source_dir)"
   export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=${srcdir}=."
   cargo build --workspace --release --locked

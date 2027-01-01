@@ -125,7 +125,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-game-snake"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argvus-game-snake-core",
  "argvus-i18n-core",
@@ -137,7 +137,7 @@ dependencies = [
 
 [[package]]
 name = "argvus-game-snake-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
